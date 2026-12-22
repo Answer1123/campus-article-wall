@@ -1,0 +1,137 @@
+@startuml
+
+!define RECTANGLE class
+
+package "前端应用" {
+  RECTANGLE "主入口" as MainEntry {
+    + main.js
+    + App.vue
+  }
+  
+  package "视图层" {
+    RECTANGLE "登录注册" as LoginRegister {
+      + MyLogin.vue
+      + MyRegister.vue
+    }
+    
+    RECTANGLE "文章管理" as ArticleManagement {
+      + AllArticles.vue
+      + MyArticles.vue
+      + ItemDetailView.vue
+      + EditItemView.vue
+      + PublishItemView.vue
+      + UserArticlesView.vue
+    }
+    
+    RECTANGLE "评论管理" as CommentManagement {
+      + MyComments.vue
+      + ItemCommentsView.vue
+    }
+    
+    RECTANGLE "用户管理" as UserManagement {
+      + MyProfile.vue
+      + SettingsView.vue
+    }
+    
+    RECTANGLE "组件" as Components {
+      + StudentHeader.vue
+      + ImageUploader.vue
+      + SimpleUploader.vue
+    }
+  }
+  
+  package "状态管理" {
+    RECTANGLE "用户状态" as UserStore {
+      + useUserStore()
+      + 登录/登出
+      + 用户信息管理
+    }
+    
+    RECTANGLE "文章状态" as ArticlesStore {
+      + useArticlesStore()
+      + 文章列表管理
+      + 自动刷新
+    }
+    
+    RECTANGLE "设置状态" as SettingsStore {
+      + useSettingsStore()
+      + 自动刷新设置
+      + 刷新间隔设置
+    }
+  }
+  
+  package "服务层" {
+    RECTANGLE "API 服务" as ApiService {
+      + api.js
+      + authApi
+      + userApi
+      + itemsApi
+      + commentsApi
+      + fileApi
+    }
+    
+    RECTANGLE "工具函数" as Utils {
+      + compress.js
+      + showMessage.js
+    }
+  }
+}
+
+package "后端服务" {
+  RECTANGLE "认证服务" as AuthService {
+    + /auth/jwt/login
+    + /auth/jwt/logout
+    + /auth/register
+    + /auth/forgot-password
+  }
+  
+  RECTANGLE "用户服务" as BackendUserService {
+    + /users/me
+    + /users/mine/
+    + /users/rename/
+  }
+  
+  RECTANGLE "文章服务" as BackendArticleService {
+    + /items/
+    + /items/auto-refresh/{timeTag}
+    + /items/put/{itemId}
+    + /items/users/{userUuid}
+    + /items/{itemId}
+    + /deleteitem-byid/{itemId}
+  }
+  
+  RECTANGLE "评论服务" as BackendCommentService {
+    + /comments/by-itemid/{itemId}
+    + /comments/auto-refresh/by-itemid/{itemId}/{timeTag}
+    + /comments/{itemId}
+    + /comments/mine/
+    + /delete-comment/{commentId}
+  }
+  
+  RECTANGLE "文件服务" as BackendFileService {
+    + /uploadimage/
+  }
+}
+
+' 关系定义
+MainEntry --> LoginRegister
+MainEntry --> ArticleManagement
+MainEntry --> CommentManagement
+MainEntry --> UserManagement
+MainEntry --> Components
+
+ArticleManagement --> ArticlesStore
+CommentManagement --> ArticlesStore
+UserManagement --> UserStore
+UserManagement --> SettingsStore
+
+ArticlesStore --> ApiService
+UserStore --> ApiService
+
+ApiService --> AuthService
+ApiService --> BackendUserService
+ApiService --> BackendArticleService
+ApiService --> BackendCommentService
+ApiService --> BackendFileService
+
+@enduml
